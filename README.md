@@ -24,8 +24,8 @@ Requires Home Assistant 2025.4.4 or newer.
 
 ### Manual Installation
 
-1. Download the integration files from the GitHub repository.
-2. Place the `globalping` folder in the `custom_components` directory of Home Assistant.
+1. Download `globalping.zip` from the [latest release](https://github.com/metaathron/ha-globalping/releases/latest).
+2. Extract it to `custom_components/globalping` in the configuration directory of Home Assistant.
 3. Restart Home Assistant.
 4. Set up the integration using the UI:
 

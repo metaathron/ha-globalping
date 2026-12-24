@@ -7,12 +7,11 @@ from homeassistant.const import Platform
 DOMAIN = "globalping"
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR]
 
-VERSION = "1.0.0"
 API_BASE_URL = "https://api.globalping.io/v1"
 DASHBOARD_URL = "https://dash.globalping.io"
 TOKENS_URL = "https://dash.globalping.io/tokens"
 RESULT_URL = "https://globalping.io?measurement="
-USER_AGENT = f"ha-globalping/{VERSION} (https://github.com/metaathron/ha-globalping)"
+USER_AGENT = "ha-globalping (https://github.com/metaathron/ha-globalping)"
 
 SUBENTRY_PING = "ping"
 SUBENTRY_HTTP = "http"
