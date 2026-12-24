@@ -1,0 +1,337 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Globalping",
+        "description": "Globalping works without registration. A token raises the hourly limit and allows custom paths in HTTP tests. You can create one in the [Globalping dashboard]({tokens_url}).",
+        "data": {
+          "token": "API token"
+        },
+        "data_description": {
+          "token": "Optional. Without a token, the limit is shared by everyone using your public IP address."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the API token",
+        "description": "Globalping works without registration. A token raises the hourly limit and allows custom paths in HTTP tests. You can create one in the [Globalping dashboard]({tokens_url}).",
+        "data": {
+          "token": "API token"
+        },
+        "data_description": {
+          "token": "Optional. Without a token, the limit is shared by everyone using your public IP address."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Token rejected",
+        "description": "Globalping rejected the API token. Enter a new one from the [dashboard]({tokens_url}), or leave the field empty to continue without a token.",
+        "data": {
+          "token": "API token"
+        },
+        "data_description": {
+          "token": "Optional. Without a token, the limit is shared by everyone using your public IP address."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to Globalping",
+      "invalid_auth": "Invalid API token"
+    },
+    "abort": {
+      "reconfigure_successful": "Reconfiguration was successful",
+      "reauth_successful": "The token was changed",
+      "single_instance_allowed": "Globalping is already set up. Add tests to the existing entry."
+    }
+  },
+  "config_subentries": {
+    "http": {
+      "initiate_flow": {
+        "user": "Add HTTP test",
+        "reconfigure": "Change HTTP test"
+      },
+      "entry_type": "HTTP test",
+      "step": {
+        "user": {
+          "title": "Add HTTP test",
+          "description": "Your other tests use {used} of {limit} tests per hour. Each probe counts as one test.",
+          "data": {
+            "name": "Name",
+            "target": "Address",
+            "protocol": "Protocol",
+            "country": "Country",
+            "expected": "Expected result",
+            "probes": "Number of probes",
+            "interval": "Interval"
+          },
+          "data_description": {
+            "name": "Leave empty to use the address and the country.",
+            "target": "Public hostname or IP address, without http:// and without a path.",
+            "country": "Country the test runs from.",
+            "expected": "One or more status codes, or no reply. Leave empty to accept any reply. Redirects are not followed.",
+            "probes": "More probes give more reliable results, but use more of the limit.",
+            "interval": "Minutes between tests."
+          },
+          "sections": {
+            "advanced": {
+              "name": "Advanced settings",
+              "data": {
+                "path": "Path",
+                "port": "Port",
+                "method": "Method"
+              },
+              "data_description": {
+                "path": "For example /status?full=1. Most paths require an API token.",
+                "port": "Leave empty to use the default port of the protocol.",
+                "method": "HEAD requests only the headers. Use GET if the server does not support it."
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Change HTTP test",
+          "description": "Your other tests use {used} of {limit} tests per hour. Each probe counts as one test.",
+          "data": {
+            "name": "Name",
+            "target": "Address",
+            "protocol": "Protocol",
+            "country": "Country",
+            "expected": "Expected result",
+            "probes": "Number of probes",
+            "interval": "Interval"
+          },
+          "data_description": {
+            "name": "Leave empty to use the address and the country.",
+            "target": "Public hostname or IP address, without http:// and without a path.",
+            "country": "Country the test runs from.",
+            "expected": "One or more status codes, or no reply. Leave empty to accept any reply. Redirects are not followed.",
+            "probes": "More probes give more reliable results, but use more of the limit.",
+            "interval": "Minutes between tests."
+          },
+          "sections": {
+            "advanced": {
+              "name": "Advanced settings",
+              "data": {
+                "path": "Path",
+                "port": "Port",
+                "method": "Method"
+              },
+              "data_description": {
+                "path": "For example /status?full=1. Most paths require an API token.",
+                "port": "Leave empty to use the default port of the protocol.",
+                "method": "HEAD requests only the headers. Use GET if the server does not support it."
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Enter only a hostname or an IP address, without http:// and without a path",
+        "private_target": "The address must be reachable from the internet",
+        "no_probes": "There are currently no Globalping probes in this country",
+        "invalid_code": "Enter status codes such as 200 or 301",
+        "path_requires_token": "Globalping allows this path only with an API token"
+      },
+      "abort": {
+        "reconfigure_successful": "Reconfiguration was successful"
+      }
+    },
+    "ping": {
+      "initiate_flow": {
+        "user": "Add ping test",
+        "reconfigure": "Change ping test"
+      },
+      "entry_type": "Ping test",
+      "step": {
+        "user": {
+          "title": "Add ping test",
+          "description": "Your other tests use {used} of {limit} tests per hour. Each probe counts as one test.",
+          "data": {
+            "name": "Name",
+            "target": "Address",
+            "country": "Country",
+            "expected": "Expected result",
+            "probes": "Number of probes",
+            "interval": "Interval"
+          },
+          "data_description": {
+            "name": "Leave empty to use the address and the country.",
+            "target": "Public hostname or IP address, without http:// and without a path.",
+            "country": "Country the test runs from.",
+            "expected": "Choose \"No reply\" if the address is supposed to be blocked.",
+            "probes": "More probes give more reliable results, but use more of the limit.",
+            "interval": "Minutes between tests."
+          }
+        },
+        "reconfigure": {
+          "title": "Change ping test",
+          "description": "Your other tests use {used} of {limit} tests per hour. Each probe counts as one test.",
+          "data": {
+            "name": "Name",
+            "target": "Address",
+            "country": "Country",
+            "expected": "Expected result",
+            "probes": "Number of probes",
+            "interval": "Interval"
+          },
+          "data_description": {
+            "name": "Leave empty to use the address and the country.",
+            "target": "Public hostname or IP address, without http:// and without a path.",
+            "country": "Country the test runs from.",
+            "expected": "Choose \"No reply\" if the address is supposed to be blocked.",
+            "probes": "More probes give more reliable results, but use more of the limit.",
+            "interval": "Minutes between tests."
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Enter only a hostname or an IP address, without http:// and without a path",
+        "private_target": "The address must be reachable from the internet",
+        "no_probes": "There are currently no Globalping probes in this country"
+      },
+      "abort": {
+        "reconfigure_successful": "Reconfiguration was successful"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "availability": {
+        "name": "Availability",
+        "state_attributes": {
+          "target": {
+            "name": "Address"
+          },
+          "country": {
+            "name": "Country"
+          },
+          "probes": {
+            "name": "Probes"
+          }
+        }
+      }
+    },
+    "button": {
+      "run_test": {
+        "name": "Run test"
+      }
+    },
+    "sensor": {
+      "certificate_expires": {
+        "name": "Certificate expiration",
+        "state_attributes": {
+          "trusted": {
+            "name": "Trusted"
+          }
+        }
+      },
+      "credits": {
+        "name": "Credits",
+        "unit_of_measurement": "credits"
+      },
+      "last_test": {
+        "name": "Last test",
+        "state_attributes": {
+          "result_url": {
+            "name": "Result"
+          }
+        }
+      },
+      "packet_loss": {
+        "name": "Packet loss"
+      },
+      "ping_time": {
+        "name": "Ping time"
+      },
+      "remaining_tests": {
+        "name": "Remaining tests",
+        "unit_of_measurement": "tests",
+        "state_attributes": {
+          "limit": {
+            "name": "Hourly limit"
+          },
+          "resets_at": {
+            "name": "Resets at"
+          }
+        }
+      },
+      "response_code": {
+        "name": "Response code",
+        "state": {
+          "no_reply": "No reply"
+        },
+        "state_attributes": {
+          "status_text": {
+            "name": "Status"
+          },
+          "location": {
+            "name": "Redirects to"
+          },
+          "server": {
+            "name": "Server"
+          },
+          "content_type": {
+            "name": "Content type"
+          },
+          "ip_address": {
+            "name": "IP address"
+          },
+          "error": {
+            "name": "Error"
+          }
+        }
+      },
+      "response_time": {
+        "name": "Response time"
+      }
+    }
+  },
+  "exceptions": {
+    "api_error": {
+      "message": "Globalping refused the test: {error}"
+    },
+    "cannot_connect": {
+      "message": "Globalping is not available: {error}"
+    },
+    "invalid_auth": {
+      "message": "The Globalping API token is not valid"
+    },
+    "token_required": {
+      "message": "This test requires a Globalping API token: {error}"
+    },
+    "no_probes": {
+      "message": "There are currently no Globalping probes in the selected country"
+    },
+    "rate_limit": {
+      "message": "The hourly limit of Globalping tests was used up"
+    },
+    "test_failed": {
+      "message": "No probe was able to run the test: {error}"
+    }
+  },
+  "selector": {
+    "protocol": {
+      "options": {
+        "http": "HTTP",
+        "https": "HTTPS",
+        "http2": "HTTPS (HTTP/2)"
+      }
+    },
+    "expected_ping": {
+      "options": {
+        "reply": "Reply",
+        "no_reply": "No reply"
+      }
+    },
+    "expected_http": {
+      "options": {
+        "no_reply": "No reply",
+        "200": "200 OK",
+        "301": "301 Moved Permanently",
+        "302": "302 Found",
+        "307": "307 Temporary Redirect",
+        "308": "308 Permanent Redirect",
+        "403": "403 Forbidden",
+        "404": "404 Not Found"
+      }
+    }
+  }
+}

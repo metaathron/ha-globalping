@@ -1,0 +1,337 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nastavení Globalpingu",
+        "description": "Globalping funguje i bez registrace. Token zvyšuje hodinový limit a umožňuje vlastní cestu v HTTP testech. Vytvoříš ho v [administraci Globalpingu]({tokens_url}).",
+        "data": {
+          "token": "API token"
+        },
+        "data_description": {
+          "token": "Nepovinný. Bez tokenu je limit společný pro všechny, kdo používají tvoji veřejnou IP adresu."
+        }
+      },
+      "reconfigure": {
+        "title": "Změna API tokenu",
+        "description": "Globalping funguje i bez registrace. Token zvyšuje hodinový limit a umožňuje vlastní cestu v HTTP testech. Vytvoříš ho v [administraci Globalpingu]({tokens_url}).",
+        "data": {
+          "token": "API token"
+        },
+        "data_description": {
+          "token": "Nepovinný. Bez tokenu je limit společný pro všechny, kdo používají tvoji veřejnou IP adresu."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Token byl odmítnut",
+        "description": "Globalping odmítl API token. Zadej nový z [administrace]({tokens_url}), nebo nech pole prázdné a pokračuj bez tokenu.",
+        "data": {
+          "token": "API token"
+        },
+        "data_description": {
+          "token": "Nepovinný. Bez tokenu je limit společný pro všechny, kdo používají tvoji veřejnou IP adresu."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nepodařilo se připojit ke Globalpingu",
+      "invalid_auth": "Neplatný API token"
+    },
+    "abort": {
+      "reconfigure_successful": "Změna nastavení proběhla úspěšně",
+      "reauth_successful": "Token byl změněn",
+      "single_instance_allowed": "Globalping už je nastavený. Testy přidej ke stávající položce."
+    }
+  },
+  "config_subentries": {
+    "http": {
+      "initiate_flow": {
+        "user": "Přidat HTTP test",
+        "reconfigure": "Změnit HTTP test"
+      },
+      "entry_type": "HTTP test",
+      "step": {
+        "user": {
+          "title": "Přidat HTTP test",
+          "description": "Tvoje ostatní testy spotřebují {used} z {limit} testů za hodinu. Každá sonda se počítá jako jeden test.",
+          "data": {
+            "name": "Název",
+            "target": "Adresa",
+            "protocol": "Protokol",
+            "country": "Země",
+            "expected": "Očekávaný výsledek",
+            "probes": "Počet sond",
+            "interval": "Interval"
+          },
+          "data_description": {
+            "name": "Když zůstane prázdný, použije se adresa a země.",
+            "target": "Veřejná doména nebo IP adresa, bez http:// a bez cesty.",
+            "country": "Země, ze které se test spouští.",
+            "expected": "Jeden nebo více kódů, případně žádná odpověď. Prázdné pole znamená jakoukoli odpověď. Přesměrování se nesledují.",
+            "probes": "Více sond dá spolehlivější výsledek, ale spotřebuje větší část limitu.",
+            "interval": "Počet minut mezi testy."
+          },
+          "sections": {
+            "advanced": {
+              "name": "Pokročilé nastavení",
+              "data": {
+                "path": "Cesta",
+                "port": "Port",
+                "method": "Metoda"
+              },
+              "data_description": {
+                "path": "Například /status?full=1. Většina cest vyžaduje API token.",
+                "port": "Když zůstane prázdný, použije se výchozí port protokolu.",
+                "method": "HEAD si vyžádá jen hlavičky. Pokud ho server nepodporuje, použij GET."
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Změnit HTTP test",
+          "description": "Tvoje ostatní testy spotřebují {used} z {limit} testů za hodinu. Každá sonda se počítá jako jeden test.",
+          "data": {
+            "name": "Název",
+            "target": "Adresa",
+            "protocol": "Protokol",
+            "country": "Země",
+            "expected": "Očekávaný výsledek",
+            "probes": "Počet sond",
+            "interval": "Interval"
+          },
+          "data_description": {
+            "name": "Když zůstane prázdný, použije se adresa a země.",
+            "target": "Veřejná doména nebo IP adresa, bez http:// a bez cesty.",
+            "country": "Země, ze které se test spouští.",
+            "expected": "Jeden nebo více kódů, případně žádná odpověď. Prázdné pole znamená jakoukoli odpověď. Přesměrování se nesledují.",
+            "probes": "Více sond dá spolehlivější výsledek, ale spotřebuje větší část limitu.",
+            "interval": "Počet minut mezi testy."
+          },
+          "sections": {
+            "advanced": {
+              "name": "Pokročilé nastavení",
+              "data": {
+                "path": "Cesta",
+                "port": "Port",
+                "method": "Metoda"
+              },
+              "data_description": {
+                "path": "Například /status?full=1. Většina cest vyžaduje API token.",
+                "port": "Když zůstane prázdný, použije se výchozí port protokolu.",
+                "method": "HEAD si vyžádá jen hlavičky. Pokud ho server nepodporuje, použij GET."
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Zadej jen doménu nebo IP adresu, bez http:// a bez cesty",
+        "private_target": "Adresa musí být dostupná z internetu",
+        "no_probes": "V této zemi teď není žádná sonda Globalpingu",
+        "invalid_code": "Zadej kódy odpovědi, například 200 nebo 301",
+        "path_requires_token": "Tuto cestu Globalping povolí jen s API tokenem"
+      },
+      "abort": {
+        "reconfigure_successful": "Změna nastavení proběhla úspěšně"
+      }
+    },
+    "ping": {
+      "initiate_flow": {
+        "user": "Přidat ping test",
+        "reconfigure": "Změnit ping test"
+      },
+      "entry_type": "Ping test",
+      "step": {
+        "user": {
+          "title": "Přidat ping test",
+          "description": "Tvoje ostatní testy spotřebují {used} z {limit} testů za hodinu. Každá sonda se počítá jako jeden test.",
+          "data": {
+            "name": "Název",
+            "target": "Adresa",
+            "country": "Země",
+            "expected": "Očekávaný výsledek",
+            "probes": "Počet sond",
+            "interval": "Interval"
+          },
+          "data_description": {
+            "name": "Když zůstane prázdný, použije se adresa a země.",
+            "target": "Veřejná doména nebo IP adresa, bez http:// a bez cesty.",
+            "country": "Země, ze které se test spouští.",
+            "expected": "Pokud má být adresa blokovaná, vyber „Žádná odpověď“.",
+            "probes": "Více sond dá spolehlivější výsledek, ale spotřebuje větší část limitu.",
+            "interval": "Počet minut mezi testy."
+          }
+        },
+        "reconfigure": {
+          "title": "Změnit ping test",
+          "description": "Tvoje ostatní testy spotřebují {used} z {limit} testů za hodinu. Každá sonda se počítá jako jeden test.",
+          "data": {
+            "name": "Název",
+            "target": "Adresa",
+            "country": "Země",
+            "expected": "Očekávaný výsledek",
+            "probes": "Počet sond",
+            "interval": "Interval"
+          },
+          "data_description": {
+            "name": "Když zůstane prázdný, použije se adresa a země.",
+            "target": "Veřejná doména nebo IP adresa, bez http:// a bez cesty.",
+            "country": "Země, ze které se test spouští.",
+            "expected": "Pokud má být adresa blokovaná, vyber „Žádná odpověď“.",
+            "probes": "Více sond dá spolehlivější výsledek, ale spotřebuje větší část limitu.",
+            "interval": "Počet minut mezi testy."
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Zadej jen doménu nebo IP adresu, bez http:// a bez cesty",
+        "private_target": "Adresa musí být dostupná z internetu",
+        "no_probes": "V této zemi teď není žádná sonda Globalpingu"
+      },
+      "abort": {
+        "reconfigure_successful": "Změna nastavení proběhla úspěšně"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "availability": {
+        "name": "Dostupnost",
+        "state_attributes": {
+          "target": {
+            "name": "Adresa"
+          },
+          "country": {
+            "name": "Země"
+          },
+          "probes": {
+            "name": "Sondy"
+          }
+        }
+      }
+    },
+    "button": {
+      "run_test": {
+        "name": "Spustit test"
+      }
+    },
+    "sensor": {
+      "certificate_expires": {
+        "name": "Platnost certifikátu",
+        "state_attributes": {
+          "trusted": {
+            "name": "Důvěryhodný"
+          }
+        }
+      },
+      "credits": {
+        "name": "Kredity",
+        "unit_of_measurement": "kreditů"
+      },
+      "last_test": {
+        "name": "Poslední test",
+        "state_attributes": {
+          "result_url": {
+            "name": "Výsledek"
+          }
+        }
+      },
+      "packet_loss": {
+        "name": "Ztrátovost paketů"
+      },
+      "ping_time": {
+        "name": "Odezva"
+      },
+      "remaining_tests": {
+        "name": "Zbývající testy",
+        "unit_of_measurement": "testů",
+        "state_attributes": {
+          "limit": {
+            "name": "Hodinový limit"
+          },
+          "resets_at": {
+            "name": "Obnovení limitu"
+          }
+        }
+      },
+      "response_code": {
+        "name": "Kód odpovědi",
+        "state": {
+          "no_reply": "Žádná odpověď"
+        },
+        "state_attributes": {
+          "status_text": {
+            "name": "Význam kódu"
+          },
+          "location": {
+            "name": "Přesměrování na"
+          },
+          "server": {
+            "name": "Server"
+          },
+          "content_type": {
+            "name": "Typ obsahu"
+          },
+          "ip_address": {
+            "name": "IP adresa"
+          },
+          "error": {
+            "name": "Chyba"
+          }
+        }
+      },
+      "response_time": {
+        "name": "Doba odpovědi"
+      }
+    }
+  },
+  "exceptions": {
+    "api_error": {
+      "message": "Globalping test odmítl: {error}"
+    },
+    "cannot_connect": {
+      "message": "Globalping není dostupný: {error}"
+    },
+    "invalid_auth": {
+      "message": "API token pro Globalping není platný"
+    },
+    "token_required": {
+      "message": "Tento test vyžaduje API token pro Globalping: {error}"
+    },
+    "no_probes": {
+      "message": "Ve vybrané zemi teď není žádná sonda Globalpingu"
+    },
+    "rate_limit": {
+      "message": "Hodinový limit testů Globalpingu je vyčerpaný"
+    },
+    "test_failed": {
+      "message": "Test se nepodařilo spustit na žádné sondě: {error}"
+    }
+  },
+  "selector": {
+    "protocol": {
+      "options": {
+        "http": "HTTP",
+        "https": "HTTPS",
+        "http2": "HTTPS (HTTP/2)"
+      }
+    },
+    "expected_ping": {
+      "options": {
+        "reply": "Odpověď",
+        "no_reply": "Žádná odpověď"
+      }
+    },
+    "expected_http": {
+      "options": {
+        "no_reply": "Žádná odpověď",
+        "200": "200 OK",
+        "301": "301 Moved Permanently",
+        "302": "302 Found",
+        "307": "307 Temporary Redirect",
+        "308": "308 Permanent Redirect",
+        "403": "403 Forbidden",
+        "404": "404 Not Found"
+      }
+    }
+  }
+}

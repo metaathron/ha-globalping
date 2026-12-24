@@ -1,0 +1,3 @@
+pytest-homeassistant-custom-component==0.13.375
+# Version used by Home Assistant 2026.10, newer ones break its test fixtures
+habluetooth==7.1.2

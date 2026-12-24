@@ -1,0 +1,18 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "availability": { "default": "mdi:earth", "state": { "off": "mdi:earth-off" } }
+    },
+    "button": { "run_test": { "default": "mdi:play-network" } },
+    "sensor": {
+      "certificate_expires": { "default": "mdi:certificate" },
+      "credits": { "default": "mdi:wallet" },
+      "last_test": { "default": "mdi:clock-check-outline" },
+      "packet_loss": { "default": "mdi:chart-line-variant" },
+      "ping_time": { "default": "mdi:timer-outline" },
+      "remaining_tests": { "default": "mdi:gauge" },
+      "response_code": { "default": "mdi:web-check" },
+      "response_time": { "default": "mdi:timer-outline" }
+    }
+  }
+}
