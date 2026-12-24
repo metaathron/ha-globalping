@@ -1,13 +1,20 @@
 {
   "domain": "globalping",
   "name": "Globalping",
-  "codeowners": ["@metaathron"],
+  "categories": [
+    "computers_network.monitoring"
+  ],
+  "codeowners": [
+    "@metaathron"
+  ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "documentation": "https://github.com/metaathron/ha-globalping",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/metaathron/ha-globalping/issues",
-  "requirements": [],
   "single_config_entry": true,
   "version": "1.0.0"
 }
