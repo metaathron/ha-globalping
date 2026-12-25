@@ -5,12 +5,15 @@ on:
   pull_request:
   schedule:
     - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions: {}
 
 jobs:
   hacs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: HACS validation
         uses: hacs/action@main
         with:
