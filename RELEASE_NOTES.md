@@ -1,4 +1,4 @@
-## Unreleased
+## v1.0.1
 
 ### Changed
 
