@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -9,15 +11,20 @@ from .const import CONF_PROTOCOL, DASHBOARD_URL, DOMAIN, PROTOCOL_LABELS, SUBENT
 from .coordinator import GlobalpingConfigEntry, GlobalpingTestCoordinator
 
 
+def hub_device_fields(entry: GlobalpingConfigEntry) -> dict[str, Any]:
+    """Describe the device representing the Globalping service."""
+    return {
+        "identifiers": {(DOMAIN, entry.entry_id)},
+        "name": "Globalping",
+        "manufacturer": "Globalping",
+        "entry_type": DeviceEntryType.SERVICE,
+        "configuration_url": DASHBOARD_URL,
+    }
+
+
 def hub_device_info(entry: GlobalpingConfigEntry) -> DeviceInfo:
     """Return the device representing the Globalping service."""
-    return DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id)},
-        name="Globalping",
-        manufacturer="Globalping",
-        entry_type=DeviceEntryType.SERVICE,
-        configuration_url=DASHBOARD_URL,
-    )
+    return DeviceInfo(**hub_device_fields(entry))
 
 
 class GlobalpingTestEntity(CoordinatorEntity[GlobalpingTestCoordinator]):

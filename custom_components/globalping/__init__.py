@@ -18,7 +18,7 @@ from .coordinator import (
     GlobalpingLimitsCoordinator,
     GlobalpingTestCoordinator,
 )
-from .entity import hub_device_info
+from .entity import hub_device_fields
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: GlobalpingConfigEntry) -> bool:
@@ -37,7 +37,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: GlobalpingConfigEntry) -
     entry.runtime_data = GlobalpingData(client, limits, tests)
 
     dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id, **hub_device_info(entry)
+        config_entry_id=entry.entry_id, **hub_device_fields(entry)
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
