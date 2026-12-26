@@ -6,6 +6,7 @@
 
 ### Development
 
+- The installation steps in the README are hidden in the Home Assistant Marketplace.
 - Tightened the permissions of the GitHub workflows, pinned the actions they use and added a security policy.
 - Unified tests and linting with the other integrations, added Dependabot.
 
