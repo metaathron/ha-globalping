@@ -1,3 +1,17 @@
+## v1.0.2
+
+### Added
+
+- Response time and ping time have `min` and `max` attributes with the shortest and the longest time of the test.
+
+### Fixed
+
+- A probe that fails with *Private IP ranges are not allowed* is ignored instead of being counted as no reply. It happens when a probe in your own network uses a DNS server with local records for the tested address.
+
+### Changed
+
+- The README explains what to expect when you host your own probe.
+
 ## v1.0.1
 
 ### Changed

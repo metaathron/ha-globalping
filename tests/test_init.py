@@ -47,6 +47,8 @@ async def test_http_entities(hass, server):
     assert value(hass, "binary_sensor.web_problem") == "off"
     assert value(hass, "sensor.web_response_code") == "200"
     assert value(hass, "sensor.web_response_time") == "200.0"
+    attributes = hass.states.get("sensor.web_response_time").attributes
+    assert (attributes["min"], attributes["max"]) == (100, 300)
     assert (
         value(hass, "sensor.web_certificate_expiration") == "2027-02-01T00:00:00+00:00"
     )
@@ -78,6 +80,8 @@ async def test_ping_entities(hass, server):
     await setup(hass, ("ping", "Router", PING_DATA))
     assert value(hass, "binary_sensor.router_availability") == "on"
     assert value(hass, "sensor.router_ping_time") == "12.3"
+    attributes = hass.states.get("sensor.router_ping_time").attributes
+    assert (attributes["min"], attributes["max"]) == (12.3, 12.3)
     assert value(hass, "sensor.router_packet_loss") == "0.0"
 
 
@@ -106,6 +110,15 @@ async def test_failed_test_is_not_an_outage(hass, server, freezer):
     assert value(hass, "binary_sensor.web_availability") == "unavailable"
     assert value(hass, "binary_sensor.web_problem") == "unavailable"
     assert value(hass, "sensor.web_last_test") != "unavailable"
+
+
+async def test_only_probe_in_own_network(hass, server):
+    """Test that a private address is not reported as an outage."""
+    server.results = [failed()]
+    server.results[0]["result"]["rawOutput"] = "Private IP ranges are not allowed."
+    await setup(hass, ("http", "Web", HTTP_DATA))
+    assert value(hass, "binary_sensor.web_availability") == "unavailable"
+    assert value(hass, "binary_sensor.web_problem") == "unavailable"
 
 
 async def test_rate_limit(hass, server, freezer):

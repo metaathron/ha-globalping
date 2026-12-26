@@ -66,6 +66,7 @@ PING_SENSORS = (
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
         value_fn=lambda coordinator: coordinator.data.average_time,
+        attributes_fn=lambda coordinator: coordinator.data.time_range,
     ),
     GlobalpingTestSensorDescription(
         key="packet_loss",
@@ -93,6 +94,7 @@ HTTP_SENSORS = (
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=0,
         value_fn=lambda coordinator: coordinator.data.average_time,
+        attributes_fn=lambda coordinator: coordinator.data.time_range,
     ),
 )
 CERTIFICATE_SENSOR = GlobalpingTestSensorDescription(

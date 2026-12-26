@@ -114,9 +114,10 @@ Globalping identifies itself with its own `User-Agent`, which cannot be changed.
 |---|---|---|
 | Availability | all | Whether the address replies. Attributes contain the results of the individual probes |
 | Problem | all | Whether the result differs from the expected one |
-| Ping time, Packet loss | ping | Average of all probes |
+| Ping time | ping | Average of all probes. The `min` and `max` attributes contain the shortest and the longest time |
+| Packet loss | ping | Average of all probes |
 | Response code | HTTP | The most common one; an unexpected code takes precedence. `no_reply` (shown as *No reply*) if most of the probes got none. Attributes contain the meaning of the code, the redirect target, server, content type, IP address and error |
-| Response time | HTTP | Average of all probes |
+| Response time | HTTP | Average of all probes. The `min` and `max` attributes contain the shortest and the longest time |
 | Certificate expiration | HTTPS | The earliest one seen |
 | Last test | all | Time of the last successful run, with a link to the result |
 | Run test | all | Button that runs the test immediately |
@@ -127,7 +128,30 @@ A closed connection (nginx `444`), a timeout and an outage look similar from the
 
 - **Availability** is off if most of the probes got no reply.
 - **Problem** is on if at least one probe got an unexpected status code (or any reply when none is expected), or if a reply is expected and most of the probes got none.
-- Failures of a probe or of its DNS resolver are ignored. If no probe was able to run the test, the entities are *unavailable* instead of reporting an outage. The same applies when Globalping is unreachable or the limit is used up.
+- Failures of a probe or of its DNS server are ignored, and so is a probe that resolved the address to a private one (see [Hosting your own probe](#hosting-your-own-probe)). If no probe was able to run the test, the entities are *unavailable* instead of reporting an outage. The same applies when Globalping is unreachable or the limit is used up.
+
+### Hosting your own probe
+
+Globalping picks probes in the selected country at random and cannot leave out a specific one. If you host a probe in the same country, some of the tests may run from your own network. Such a test does not tell whether your server is reachable from the internet. This applies regardless of your DNS settings, so use at least 3 probes for tests from your own country.
+
+#### Local DNS records
+
+Every probe resolves the tested address using its own DNS server. Normally, your probe gets the public address like any other one. Only if you have your own DNS records that point the tested hostname to a local address (e.g. in Pi-hole, AdGuard Home or your router), the probe refuses the test with the error *Private IP ranges are not allowed*. The integration ignores such a probe. If it was the only one, the entities are *unavailable*.
+
+#### DNS server of the probe
+
+Let the probe use a public DNS server instead of a filtering one, such as Pi-hole. Your probe also runs tests of other Globalping users, and if your filter blocks the site they test, they get wrong results. It also avoids the error caused by local DNS records.
+
+Add `--dns 8.8.8.8` to the `docker run` command of the probe, or in Docker Compose:
+
+```yaml
+services:
+  globalping-probe:
+    dns:
+      - 8.8.8.8
+```
+
+Tests run by your probe still come from your network. Their result also depends on whether your router lets local devices reach your public IP address (NAT loopback).
 
 ---
 

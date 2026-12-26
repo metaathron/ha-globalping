@@ -28,6 +28,11 @@ from .const import (
 # Longest text from a response that is stored in a state attribute.
 MAX_TEXT = 255
 
+# Probes refuse to test private addresses. It is reported as a failure of the
+# target, but it only means that the DNS server of the probe returned an address
+# from its local network, so the target has not been tested at all.
+_PRIVATE_ADDRESS_ERROR = "private ip ranges are not allowed"
+
 # Paths that Globalping allows without a token.
 _PUBLIC_PATHS = (
     re.compile(r"/"),
@@ -92,6 +97,8 @@ class ProbeResult:
     content_type: str | None = None
     ip_address: str | None = None
     time: float | None = None
+    time_min: float | None = None
+    time_max: float | None = None
     packet_loss: float | None = None
     certificate_expires: datetime | None = None
     certificate_trusted: bool | None = None
@@ -132,7 +139,11 @@ def _parse_probe(test_type: str, item: dict[str, Any]) -> ProbeResult:
     common = {key: probe.get(key) for key in ("country", "city", "network")}
     common["ip_address"] = result.get("resolvedAddress")
 
-    if status == "failed" and result.get("failureSource", "target") == "target":
+    if (
+        status == "failed"
+        and result.get("failureSource", "target") == "target"
+        and _PRIVATE_ADDRESS_ERROR not in str(result.get("rawOutput")).lower()
+    ):
         return ProbeResult(
             replied=False,
             packet_loss=None if test_type == SUBENTRY_HTTP else 100,
@@ -140,13 +151,14 @@ def _parse_probe(test_type: str, item: dict[str, Any]) -> ProbeResult:
             **common,
         )
     if status != "finished":
-        # Failure of the probe, its DNS resolver or of Globalping itself.
+        # Failure of the probe, its DNS server or of Globalping itself.
         return ProbeResult(replied=None, error=_error(result), **common)
 
     if test_type == SUBENTRY_HTTP:
         tls = result.get("tls") or {}
         expires = tls.get("expiresAt")
         code = result.get("statusCode")
+        time = (result.get("timings") or {}).get("total")
         headers = result.get("headers") or {}
         return ProbeResult(
             replied=code is not None,
@@ -155,7 +167,9 @@ def _parse_probe(test_type: str, item: dict[str, Any]) -> ProbeResult:
             location=_header(headers, "location"),
             server=_header(headers, "server"),
             content_type=_header(headers, "content-type"),
-            time=(result.get("timings") or {}).get("total"),
+            time=time,
+            time_min=time,
+            time_max=time,
             certificate_expires=datetime.fromisoformat(expires) if expires else None,
             certificate_trusted=tls.get("authorized"),
             error=None if tls.get("authorized", True) else tls.get("error"),
@@ -166,6 +180,8 @@ def _parse_probe(test_type: str, item: dict[str, Any]) -> ProbeResult:
     return ProbeResult(
         replied=bool(stats.get("rcv")),
         time=stats.get("avg"),
+        time_min=stats.get("min"),
+        time_max=stats.get("max"),
         packet_loss=stats.get("loss"),
         **common,
     )
@@ -267,6 +283,16 @@ class Measurement:
         """Return the average response time in milliseconds."""
         times = [p.time for p in self.valid if p.replied and p.time is not None]
         return round(fmean(times), 1) if times else None
+
+    @property
+    def time_range(self) -> dict[str, float]:
+        """Return the shortest and the longest response time in milliseconds."""
+        replied = [p for p in self.valid if p.replied]
+        shortest = [p.time_min for p in replied if p.time_min is not None]
+        longest = [p.time_max for p in replied if p.time_max is not None]
+        if not shortest or not longest:
+            return {}
+        return {"min": round(min(shortest), 1), "max": round(max(longest), 1)}
 
     @property
     def packet_loss(self) -> float | None:

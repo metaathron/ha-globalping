@@ -74,10 +74,39 @@ def test_ping(results, expected, available, problem, time, loss):
     assert measurement.packet_loss == loss
 
 
+def test_time_range():
+    """Test the shortest and the longest time of all probes."""
+    http = [http_result(total=100), http_result(total=300), failed()]
+    assert measure("http", *http).time_range == {"min": 100, "max": 300}
+
+    ping = [ping_result(20), ping_result(30), ping_result(None, 100)]
+    ping[0]["result"]["stats"] |= {"min": 11.26, "max": 45}
+    assert measure("ping", *ping).time_range == {"min": 11.3, "max": 45}
+
+    assert measure("http", failed()).time_range == {}
+    assert measure("ping", ping_result(None, 100)).time_range == {}
+
+
 def test_nothing_valid():
     """Test that failures of probes are not considered an outage."""
     assert not measure("http", failed("internal")).valid
     assert not measure("http").valid
+
+
+@pytest.mark.parametrize("kind", ["http", "ping"])
+def test_private_address(kind):
+    """Test that a probe resolving the target to its own network is ignored."""
+    private = failed()
+    private["result"]["rawOutput"] = "Private IP ranges are not allowed."
+    reply = http_result(200) if kind == "http" else ping_result(10)
+
+    assert not measure(kind, private).valid
+    assert measure(kind, private).first_error == "Private IP ranges are not allowed."
+    for expected in ([], ["no_reply"]):
+        measurement = measure(kind, private, private, reply)
+        assert measurement.valid == measure(kind, reply).valid
+        assert measurement.available
+        assert measurement.is_problem(expected) is bool(expected)
 
 
 def test_certificate():

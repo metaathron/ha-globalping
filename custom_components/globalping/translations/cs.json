@@ -239,7 +239,15 @@
         "name": "Ztrátovost paketů"
       },
       "ping_time": {
-        "name": "Odezva"
+        "name": "Odezva",
+        "state_attributes": {
+          "min": {
+            "name": "Minimum"
+          },
+          "max": {
+            "name": "Maximum"
+          }
+        }
       },
       "remaining_tests": {
         "name": "Zbývající testy",
@@ -280,7 +288,15 @@
         }
       },
       "response_time": {
-        "name": "Doba odpovědi"
+        "name": "Doba odpovědi",
+        "state_attributes": {
+          "min": {
+            "name": "Minimum"
+          },
+          "max": {
+            "name": "Maximum"
+          }
+        }
       }
     }
   },
