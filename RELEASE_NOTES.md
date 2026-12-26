@@ -6,6 +6,7 @@
 
 ### Development
 
+- Tightened the permissions of the GitHub workflows, pinned the actions they use and added a security policy.
 - Unified tests and linting with the other integrations, added Dependabot.
 
 ## v1.0.0
