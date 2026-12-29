@@ -1,3 +1,9 @@
+## v1.1.0
+
+### Added
+
+- The list of expected results of HTTP tests offers all HTTP status codes, including `418 I'm a teapot` and the codes of Cloudflare (`520` to `526` and `530`). Other codes can still be typed.
+
 ## v1.0.2
 
 ### Added
