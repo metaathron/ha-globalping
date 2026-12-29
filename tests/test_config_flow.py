@@ -199,7 +199,9 @@ async def test_offered_codes(hass, server, language):
     result = await start(hass, entry, "http")
     schema = result["data_schema"].schema
     options = schema["expected"].config["options"]
-    assert options[:5] == ["no_reply", "2xx", "3xx", "4xx", "5xx"]
+    assert options[:4] == ["no_reply", "2xx", "200", "201"]
+    for group, first in (("3xx", "300"), ("4xx", "400"), ("5xx", "500")):
+        assert options[options.index(group) + 1] == first
     assert {"200", "404", "418", "451", "503", "522"} <= set(options)
 
     path = Path(config_flow.__file__).parent / "translations" / f"{language}.json"

@@ -81,7 +81,14 @@ _KNOWN_CODES = (
     521, 522, 523, 524, 525, 526, 530,
 )
 # fmt: on
-_EXPECTED_HTTP = [EXPECT_NO_REPLY, *_CODE_GROUPS, *map(str, _KNOWN_CODES)]
+# Every group goes before its codes.
+_EXPECTED_HTTP = [
+    EXPECT_NO_REPLY,
+    *sorted(
+        (*_CODE_GROUPS, *map(str, _KNOWN_CODES)),
+        key=lambda code: (code[0], code not in _CODE_GROUPS, code),
+    ),
+]
 
 TOKEN_SCHEMA = vol.Schema(
     {
