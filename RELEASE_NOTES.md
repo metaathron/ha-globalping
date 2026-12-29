@@ -8,6 +8,7 @@
 
 - An HTTP test with the `GET` method no longer reports no reply when the server replied, but the page did not finish loading. With **No reply** expected, such a test used to hide that the server is reachable.
 - A running test is not thrown away when one request for its result fails.
+- Credits are updated even if a test runs more often than every 15 minutes.
 
 ## v1.0.2
 

@@ -227,3 +227,17 @@ async def test_errors_while_waiting(hass, server, errors, state):
     await setup(hass, ("http", "Web", HTTP_DATA))
     assert len(server.requests) == 1
     assert value(hass, "binary_sensor.web_availability") == state
+
+
+async def test_credits_are_updated_despite_frequent_tests(hass, server, freezer):
+    """Test that limits reported by tests do not postpone the regular update."""
+    server.credits = 100
+    server.results = [http_result()]
+    await setup(hass, ("http", "Web", HTTP_DATA | {"interval": 5}), token="ok")
+    assert value(hass, "sensor.globalping_credits") == "100"
+    server.credits = 150
+    for _ in range(4):
+        await later(hass, freezer, 5 * 60 + 2)
+    assert len(server.requests) == 5
+    assert value(hass, "sensor.globalping_credits") == "150"
+    assert value(hass, "sensor.globalping_remaining_tests") == "235"

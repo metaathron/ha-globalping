@@ -88,7 +88,11 @@ class GlobalpingLimitsCoordinator(DataUpdateCoordinator[Limits]):
         """Store limits that came along with a new measurement."""
         if limits.credits is None and self.data is not None:
             limits = replace(limits, credits=self.data.credits)
-        self.async_set_updated_data(limits)
+        # async_set_updated_data would postpone the regular update every time, so
+        # credits, which seldom come along, would never be updated.
+        self.data = limits
+        self.last_update_success = True
+        self.async_update_listeners()
 
 
 class GlobalpingTestCoordinator(DataUpdateCoordinator[Measurement]):

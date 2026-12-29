@@ -27,6 +27,7 @@ class FakeGlobalping:
         self.remaining = 250
         self.pending_polls = 1
         self.token_valid = True
+        self.credits = None
         self.poll_errors = 0
         self.create_error = None  # (status, error, headers)
         self.countries = ["CZ", "US", "US", "DE"]
@@ -46,9 +47,10 @@ class FakeGlobalping:
                 method, url, 401, {"error": {"type": "unauthorized", "message": "No"}}
             )
         create = {"type": "ip", "limit": 250, "remaining": self.remaining, "reset": 600}
-        return self._response(
-            method, url, json={"rateLimit": {"measurements": {"create": create}}}
-        )
+        body = {"rateLimit": {"measurements": {"create": create}}}
+        if self.credits is not None:
+            body["credits"] = {"remaining": self.credits}
+        return self._response(method, url, json=body)
 
     async def probes(self, method, url, data):
         return self._response(
