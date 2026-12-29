@@ -66,7 +66,7 @@
             "name": "Leave empty to use the address and the country.",
             "target": "Public hostname or IP address, without http:// and without a path.",
             "country": "Country the test runs from.",
-            "expected": "One or more status codes, or no reply. Leave empty to accept any reply. Redirects are not followed.",
+            "expected": "One or more status codes or their groups, or no reply. An x stands for any digit, for example 41x. Leave empty to accept any reply. Redirects are not followed.",
             "probes": "More probes give more reliable results, but use more of the limit.",
             "interval": "Minutes between tests."
           },
@@ -102,7 +102,7 @@
             "name": "Leave empty to use the address and the country.",
             "target": "Public hostname or IP address, without http:// and without a path.",
             "country": "Country the test runs from.",
-            "expected": "One or more status codes, or no reply. Leave empty to accept any reply. Redirects are not followed.",
+            "expected": "One or more status codes or their groups, or no reply. An x stands for any digit, for example 41x. Leave empty to accept any reply. Redirects are not followed.",
             "probes": "More probes give more reliable results, but use more of the limit.",
             "interval": "Minutes between tests."
           },
@@ -127,7 +127,7 @@
         "invalid_target": "Enter only a hostname or an IP address, without http:// and without a path",
         "private_target": "The address must be reachable from the internet",
         "no_probes": "There are currently no Globalping probes in this country",
-        "invalid_code": "Enter status codes such as 200 or 301",
+        "invalid_code": "Enter status codes such as 200 or 301, or groups such as 4xx or 41x",
         "path_requires_token": "Globalping allows this path only with an API token"
       },
       "abort": {
@@ -340,6 +340,10 @@
     "expected_http": {
       "options": {
         "no_reply": "No reply",
+        "2xx": "2xx any success",
+        "3xx": "3xx any redirect",
+        "4xx": "4xx any client error",
+        "5xx": "5xx any server error",
         "200": "200 OK",
         "201": "201 Created",
         "202": "202 Accepted",

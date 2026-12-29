@@ -66,7 +66,7 @@
             "name": "Když zůstane prázdný, použije se adresa a země.",
             "target": "Veřejná doména nebo IP adresa, bez http:// a bez cesty.",
             "country": "Země, ze které se test spouští.",
-            "expected": "Jeden nebo více kódů, případně žádná odpověď. Prázdné pole znamená jakoukoli odpověď. Přesměrování se nesledují.",
+            "expected": "Jeden nebo více kódů či jejich skupin, případně žádná odpověď. Písmeno x zastupuje libovolnou číslici, například 41x. Prázdné pole znamená jakoukoli odpověď. Přesměrování se nesledují.",
             "probes": "Více sond dá spolehlivější výsledek, ale spotřebuje větší část limitu.",
             "interval": "Počet minut mezi testy."
           },
@@ -102,7 +102,7 @@
             "name": "Když zůstane prázdný, použije se adresa a země.",
             "target": "Veřejná doména nebo IP adresa, bez http:// a bez cesty.",
             "country": "Země, ze které se test spouští.",
-            "expected": "Jeden nebo více kódů, případně žádná odpověď. Prázdné pole znamená jakoukoli odpověď. Přesměrování se nesledují.",
+            "expected": "Jeden nebo více kódů či jejich skupin, případně žádná odpověď. Písmeno x zastupuje libovolnou číslici, například 41x. Prázdné pole znamená jakoukoli odpověď. Přesměrování se nesledují.",
             "probes": "Více sond dá spolehlivější výsledek, ale spotřebuje větší část limitu.",
             "interval": "Počet minut mezi testy."
           },
@@ -127,7 +127,7 @@
         "invalid_target": "Zadej jen doménu nebo IP adresu, bez http:// a bez cesty",
         "private_target": "Adresa musí být dostupná z internetu",
         "no_probes": "V této zemi teď není žádná sonda Globalpingu",
-        "invalid_code": "Zadej kódy odpovědi, například 200 nebo 301",
+        "invalid_code": "Zadej kódy odpovědi, například 200 nebo 301, nebo skupiny jako 4xx nebo 41x",
         "path_requires_token": "Tuto cestu Globalping povolí jen s API tokenem"
       },
       "abort": {
@@ -340,6 +340,10 @@
     "expected_http": {
       "options": {
         "no_reply": "Žádná odpověď",
+        "2xx": "2xx jakýkoli úspěch",
+        "3xx": "3xx jakékoli přesměrování",
+        "4xx": "4xx jakákoli chyba klienta",
+        "5xx": "5xx jakákoli chyba serveru",
         "200": "200 OK",
         "201": "201 Created",
         "202": "202 Accepted",

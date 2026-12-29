@@ -65,7 +65,9 @@ _HOSTNAME = re.compile(
     r"(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})",
     re.IGNORECASE,
 )
-_STATUS_CODE = re.compile(r"[1-5]\d\d")
+# An x stands for any digit, so 4xx is any error of the client.
+_STATUS_CODE = re.compile(r"[1-5][0-9x]{2}")
+_CODE_GROUPS = ("2xx", "3xx", "4xx", "5xx")
 # Offered in the form with names from the translations; others can be typed.
 # These are the final codes registered by IANA, 418 and those of Cloudflare.
 # fmt: off
@@ -79,7 +81,7 @@ _KNOWN_CODES = (
     521, 522, 523, 524, 525, 526, 530,
 )
 # fmt: on
-_EXPECTED_HTTP = [EXPECT_NO_REPLY, *map(str, _KNOWN_CODES)]
+_EXPECTED_HTTP = [EXPECT_NO_REPLY, *_CODE_GROUPS, *map(str, _KNOWN_CODES)]
 
 TOKEN_SCHEMA = vol.Schema(
     {
@@ -425,7 +427,7 @@ class HttpSubentryFlow(GlobalpingSubentryFlow):
         expected: list[str] = []
         for value in data.get(CONF_EXPECTED, []):
             # Accept several codes typed at once, such as "301, 302".
-            expected.extend(re.split(r"[\s,;]+", value.strip()))
+            expected.extend(re.split(r"[\s,;]+", value.strip().lower()))
         data[CONF_EXPECTED] = list(dict.fromkeys(filter(None, expected)))
         if any(
             value != EXPECT_NO_REPLY and not _STATUS_CODE.fullmatch(value)

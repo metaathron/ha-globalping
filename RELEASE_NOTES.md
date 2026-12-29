@@ -1,3 +1,9 @@
+## v1.2.0
+
+### Added
+
+- The expected result of an HTTP test can be a group of status codes. `2xx`, `3xx`, `4xx` and `5xx` are in the list and `x` can stand for any digit in a typed code, such as `41x`.
+
 ## v1.1.0
 
 ### Added

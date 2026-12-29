@@ -30,6 +30,13 @@ def measure(kind, *results):
         ([http_result(301)] * 3, ["301"], True, False, 301),
         ([http_result(301)] * 3, ["200"], True, True, 301),
         ([http_result(200)] * 3, ["200", "301"], True, False, 200),
+        # Groups of codes
+        ([http_result(204)] * 3, ["2xx"], True, False, 204),
+        ([http_result(418)] * 3, ["41x"], True, False, 418),
+        ([http_result(404)] * 3, ["41x"], True, True, 404),
+        ([http_result(403)] * 2 + [http_result(200)], ["4xx"], True, True, 200),
+        ([http_result(502)] * 3, ["200", "5xx"], True, False, 502),
+        ([failed()] * 3, ["4xx"], False, True, "no_reply"),
         # One broken probe is not an outage, most of them are
         ([http_result(200)] * 2 + [failed()], ["200"], True, False, 200),
         ([http_result(200)] + [failed()] * 2, ["200"], False, True, "no_reply"),

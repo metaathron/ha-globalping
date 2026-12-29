@@ -148,7 +148,9 @@ async def test_ping(hass, server):
         ({"target": "https://ha.example.com"}, {"target": "invalid_target"}),
         ({"target": "10.0.0.1"}, {"target": "private_target"}),
         ({"country": "AQ"}, {"country": "no_probes"}),
-        ({"expected": ["2xx"]}, {"expected": "invalid_code"}),
+        ({"expected": ["xxx"]}, {"expected": "invalid_code"}),
+        ({"expected": ["2x"]}, {"expected": "invalid_code"}),
+        ({"expected": ["6xx"]}, {"expected": "invalid_code"}),
         (
             {"advanced": {"method": "GET", "path": "status"}},
             {"base": "path_requires_token"},
@@ -197,9 +199,29 @@ async def test_offered_codes(hass, server, language):
     result = await start(hass, entry, "http")
     schema = result["data_schema"].schema
     options = schema["expected"].config["options"]
-    assert {"no_reply", "200", "404", "418", "451", "503", "522"} <= set(options)
+    assert options[:5] == ["no_reply", "2xx", "3xx", "4xx", "5xx"]
+    assert {"200", "404", "418", "451", "503", "522"} <= set(options)
 
     path = Path(config_flow.__file__).parent / "translations" / f"{language}.json"
     names = json.loads(path.read_text("utf-8"))["selector"]["expected_http"]["options"]
     assert list(names) == options
     assert all(names[code].startswith(f"{code} ") for code in options[1:])
+
+
+async def test_groups_of_codes(hass, server):
+    """Groups can be chosen or typed, in any case and several at once."""
+    server.results = [http_result(418)]
+    entry = await setup(hass)
+    result = await start(hass, entry, "http")
+    await hass.config_entries.subentries.async_configure(
+        result["flow_id"], HTTP_INPUT | {"expected": ["3xx", "41X, 5xx"]}
+    )
+    await hass.async_block_till_done(wait_background_tasks=True)
+    subentry = next(iter(entry.subentries.values()))
+    assert subentry.data["expected"] == ["3xx", "41x", "5xx"]
+    problem = next(
+        state
+        for state in hass.states.async_all("binary_sensor")
+        if state.entity_id.endswith("_problem")
+    )
+    assert problem.state == "off"

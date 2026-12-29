@@ -194,6 +194,14 @@ def _parse_probe(test_type: str, item: dict[str, Any]) -> ProbeResult:
     )
 
 
+def _matches(code: int | None, expected: str) -> bool:
+    """Compare a status code with an expected one, where x is any digit."""
+    text = str(code)
+    return len(text) == len(expected) and all(
+        wanted in ("x", digit) for digit, wanted in zip(text, expected, strict=True)
+    )
+
+
 def _header(headers: Mapping[str, Any], name: str) -> str | None:
     """Return a response header, its value may be a list."""
     for key, value in headers.items():
@@ -249,7 +257,9 @@ class Measurement:
     def _is_unexpected(self, probe: ProbeResult, expected: list[str]) -> bool:
         """Return True if the probe got a reply that it should not have got."""
         return bool(
-            probe.replied and expected and str(probe.status_code) not in expected
+            probe.replied
+            and expected
+            and not any(_matches(probe.status_code, value) for value in expected)
         )
 
     def is_problem(self, expected: list[str]) -> bool:

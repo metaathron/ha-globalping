@@ -63,7 +63,7 @@ Click **Add HTTP test** and fill in:
 | Address | Public hostname or IP address, without `http://` and without a path |
 | Protocol | HTTP, HTTPS or HTTPS (HTTP/2) |
 | Country | Country the test runs from |
-| Expected result | One or more status codes from the list (type to search it) or any other code from 100 to 599, or **No reply** for servers that close the connection (such as `444` in nginx). An empty field accepts any reply |
+| Expected result | One or more status codes from the list (type to search it) or any other code from 100 to 599. An `x` stands for any digit, so `4xx` or `41x` accept a whole group. Or **No reply** for servers that close the connection (such as `444` in nginx). An empty field accepts any reply |
 | Number of probes | 1–50, 3 by default |
 | Interval | Minutes between tests, 1–1440, 15 by default |
 | Path | Advanced, e.g. `/status?full=1`. Most paths require an API token |
