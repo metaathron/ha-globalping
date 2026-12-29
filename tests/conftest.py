@@ -106,6 +106,18 @@ def failed(source="target"):
     return _item(status="failed", failureSource=source, rawOutput="socket hang up")
 
 
+def cut_off(code):
+    """Return a failure in the middle of the response."""
+    return _item(
+        status="failed",
+        failureSource="target",
+        rawOutput="Request timeout.",
+        statusCode=code,
+        timings={"total": 10000},
+        tls=None,
+    )
+
+
 def _item(**result):
     return {"probe": {"country": "US", "city": "X", "network": "N"}, "result": result}
 

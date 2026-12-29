@@ -12,7 +12,7 @@ from custom_components.globalping.model import (
     path_requires_token,
 )
 
-from .conftest import HTTP_DATA, PING_DATA, failed, http_result, ping_result
+from .conftest import HTTP_DATA, PING_DATA, cut_off, failed, http_result, ping_result
 
 
 def measure(kind, *results):
@@ -42,6 +42,9 @@ def measure(kind, *results):
         ([failed()] * 3, ["no_reply"], False, False, "no_reply"),
         ([failed()] * 2 + [http_result(200)], ["no_reply"], False, True, 200),
         ([failed(), http_result(403)], ["no_reply", "403"], True, False, 403),
+        # A reply counts even if the rest of the page did not arrive
+        ([cut_off(200)] * 3, ["200"], True, False, 200),
+        ([cut_off(200)] * 3, ["no_reply"], True, True, 200),
         # Failures of the probe do not say anything about the target
         ([failed("internal"), http_result(200)], ["200"], True, False, 200),
         ([failed("resolver")] * 2 + [failed()], ["no_reply"], False, False, "no_reply"),

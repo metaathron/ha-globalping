@@ -4,6 +4,10 @@
 
 - The list of expected results of HTTP tests offers all HTTP status codes, including `418 I'm a teapot` and the codes of Cloudflare (`520` to `526` and `530`). Other codes can still be typed.
 
+### Fixed
+
+- An HTTP test with the `GET` method no longer reports no reply when the server replied, but the page did not finish loading. With **No reply** expected, such a test used to hide that the server is reachable.
+
 ## v1.0.2
 
 ### Added

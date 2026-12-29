@@ -139,8 +139,13 @@ def _parse_probe(test_type: str, item: dict[str, Any]) -> ProbeResult:
     common = {key: probe.get(key) for key in ("country", "city", "network")}
     common["ip_address"] = result.get("resolvedAddress")
 
+    # A page that is too slow or breaks in the middle fails too, but the server
+    # has replied by then. That matters when no reply is expected.
+    code = result.get("statusCode") if test_type == SUBENTRY_HTTP else None
+
     if (
-        status == "failed"
+        code is None
+        and status == "failed"
         and result.get("failureSource", "target") == "target"
         and _PRIVATE_ADDRESS_ERROR not in str(result.get("rawOutput")).lower()
     ):
@@ -150,16 +155,18 @@ def _parse_probe(test_type: str, item: dict[str, Any]) -> ProbeResult:
             error=_error(result),
             **common,
         )
-    if status != "finished":
+    if code is None and status != "finished":
         # Failure of the probe, its DNS server or of Globalping itself.
         return ProbeResult(replied=None, error=_error(result), **common)
 
     if test_type == SUBENTRY_HTTP:
         tls = result.get("tls") or {}
         expires = tls.get("expiresAt")
-        code = result.get("statusCode")
         time = (result.get("timings") or {}).get("total")
         headers = result.get("headers") or {}
+        error = None if tls.get("authorized", True) else tls.get("error")
+        if status == "failed":
+            error = _error(result)
         return ProbeResult(
             replied=code is not None,
             status_code=code,
@@ -172,7 +179,7 @@ def _parse_probe(test_type: str, item: dict[str, Any]) -> ProbeResult:
             time_max=time,
             certificate_expires=datetime.fromisoformat(expires) if expires else None,
             certificate_trusted=tls.get("authorized"),
-            error=None if tls.get("authorized", True) else tls.get("error"),
+            error=error,
             **common,
         )
 
