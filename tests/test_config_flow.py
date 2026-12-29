@@ -1,8 +1,12 @@
 """Tests of the config flow."""
 
+import json
+from pathlib import Path
+
 from homeassistant.data_entry_flow import FlowResultType
 import pytest
 
+from custom_components.globalping import config_flow
 from custom_components.globalping.const import DOMAIN
 
 from .conftest import HTTP_DATA, http_result, make_entry, ping_result
@@ -184,3 +188,18 @@ async def test_reconfigure_with_path(hass, server):
     assert subentry.data["path"] == "/status?a=1"
     assert subentry.data["port"] == 8443
     assert server.requests[-1]["measurementOptions"]["request"]["query"] == "a=1"
+
+
+@pytest.mark.parametrize("language", ["en", "cs"])
+async def test_offered_codes(hass, server, language):
+    """Every offered code has a name, and every name is offered."""
+    entry = await setup(hass)
+    result = await start(hass, entry, "http")
+    schema = result["data_schema"].schema
+    options = schema["expected"].config["options"]
+    assert {"no_reply", "200", "404", "418", "451", "503", "522"} <= set(options)
+
+    path = Path(config_flow.__file__).parent / "translations" / f"{language}.json"
+    names = json.loads(path.read_text("utf-8"))["selector"]["expected_http"]["options"]
+    assert list(names) == options
+    assert all(names[code].startswith(f"{code} ") for code in options[1:])
