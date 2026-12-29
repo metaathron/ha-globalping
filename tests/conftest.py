@@ -27,6 +27,7 @@ class FakeGlobalping:
         self.remaining = 250
         self.pending_polls = 1
         self.token_valid = True
+        self.poll_errors = 0
         self.create_error = None  # (status, error, headers)
         self.countries = ["CZ", "US", "US", "DE"]
         mock.get(f"{API}/limits", side_effect=self.limits)
@@ -70,6 +71,9 @@ class FakeGlobalping:
         return self._response(method, url, 202, body, headers)
 
     async def measurement(self, method, url, data):
+        if self.poll_errors:
+            self.poll_errors -= 1
+            return self._response(method, url, 502)
         if self._polls:
             self._polls -= 1
             return self._response(

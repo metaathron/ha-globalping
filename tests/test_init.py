@@ -217,3 +217,13 @@ async def test_diagnostics(hass, server, hass_client):
     assert "ha.example.com" not in text
     assert "9.8.7.6" not in text
     assert "socket hang up" not in text
+
+
+@pytest.mark.parametrize(("errors", "state"), [(4, "on"), (5, "unavailable")])
+async def test_errors_while_waiting(hass, server, errors, state):
+    """Test that a short outage of the API does not waste a running test."""
+    server.results = [http_result()]
+    server.poll_errors = errors
+    await setup(hass, ("http", "Web", HTTP_DATA))
+    assert len(server.requests) == 1
+    assert value(hass, "binary_sensor.web_availability") == state

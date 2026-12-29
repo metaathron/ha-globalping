@@ -17,6 +17,8 @@ REQUEST_TIMEOUT = ClientTimeout(total=30)
 POLL_INTERVAL = 1.0
 # A single test may take up to 30 s on the probe, plus time to finalize it.
 MEASUREMENT_TIMEOUT = 60
+# The test is paid for from the limit by then, so do not give up too early.
+MAX_POLL_ERRORS = 5
 
 
 class GlobalpingError(Exception):
@@ -202,6 +204,7 @@ class GlobalpingClient:
 
     async def async_wait_for_measurement(self, measurement_id: str) -> dict[str, Any]:
         """Wait until the measurement is finished and return it."""
+        errors = 0
         try:
             async with asyncio.timeout(MEASUREMENT_TIMEOUT):
                 while True:
@@ -213,6 +216,11 @@ class GlobalpingClient:
                     except GlobalpingRateLimitError as err:
                         # Reading results has its own short-term limit.
                         await asyncio.sleep(max(err.reset, 1))
+                        continue
+                    except GlobalpingConnectionError:
+                        errors += 1
+                        if errors >= MAX_POLL_ERRORS:
+                            raise
                         continue
                     if not isinstance(body, dict):
                         raise GlobalpingConnectionError(
