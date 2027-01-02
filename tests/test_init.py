@@ -3,6 +3,8 @@
 from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+from homeassistant.core import CoreState
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
@@ -142,6 +144,33 @@ async def test_rate_limit(hass, server, freezer):
     assert len(server.requests) == 2
     await later(hass, freezer, 62)
     assert len(server.requests) == 3
+
+
+async def test_first_run_waits_for_the_start(hass, server):
+    """The first tests do not add to the load during the start."""
+    hass.set_state(CoreState.starting)
+    server.results = [http_result(200)]
+    await setup(hass, ("http", "Web", HTTP_DATA))
+    assert server.requests == []
+    assert value(hass, "sensor.web_response_code") == "unavailable"
+    assert value(hass, "binary_sensor.web_problem") == "unavailable"
+
+    hass.set_state(CoreState.running)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(server.requests) == 1
+    assert value(hass, "sensor.web_response_code") == "200"
+
+
+async def test_unload_before_the_start(hass, server):
+    """An entry unloaded during the start does not run its tests."""
+    hass.set_state(CoreState.starting)
+    entry = await setup(hass, ("http", "Web", HTTP_DATA))
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    hass.set_state(CoreState.running)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert server.requests == []
 
 
 async def test_button(hass, server):

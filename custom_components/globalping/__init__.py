@@ -5,9 +5,10 @@ from __future__ import annotations
 import asyncio
 
 from homeassistant.const import CONF_TOKEN
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.start import async_at_started
 
 from .api import GlobalpingClient
 from .const import DOMAIN, PLATFORMS
@@ -41,12 +42,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: GlobalpingConfigEntry) -
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
-    # A test takes several seconds, so do not block the setup by it.
-    for coordinator in tests.values():
-        if coordinator.data is None:
-            entry.async_create_background_task(
-                hass, coordinator.async_refresh(), f"{coordinator.name} first run"
-            )
+    @callback
+    def _async_first_run(hass: HomeAssistant) -> None:
+        """Run the tests that have no result yet."""
+        # A test takes several seconds, so do not block the setup by it.
+        for coordinator in tests.values():
+            if coordinator.data is None:
+                entry.async_create_background_task(
+                    hass, coordinator.async_refresh(), f"{coordinator.name} first run"
+                )
+
+    # Do not add to the load while Home Assistant is starting.
+    entry.async_on_unload(async_at_started(hass, _async_first_run))
 
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True

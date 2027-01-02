@@ -1,3 +1,9 @@
+## v1.2.1
+
+### Changed
+
+- The first tests after a start of Home Assistant wait until it has started, to reduce the load during the start.
+
 ## v1.2.0
 
 ### Added
